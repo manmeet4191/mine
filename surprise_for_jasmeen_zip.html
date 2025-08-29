@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Surprise for Jasmeen ❤️</title>
+<style>
+  body {
+    margin: 0;
+    padding: 0;
+    font-family: 'Cursive', sans-serif;
+    background: linear-gradient(135deg, #ff9ccf, #ffdde1);
+    text-align: center;
+    overflow: hidden;
+  }
+  h1, h2 {
+    margin: 10px 0;
+    color: white;
+    text-shadow: 2px 2px 4px #ff6fa3;
+    font-family: 'Comic Sans MS', cursive, sans-serif;
+  }
+  button {
+    padding: 12px 25px;
+    background: #ff6fa3;
+    border: none;
+    border-radius: 15px;
+    font-size: 18px;
+    cursor: pointer;
+    margin-top: 15px;
+    color: white;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+  }
+  button:hover { background: #ff3d7f; }
+  .fingerprint {
+    width: 100px;
+    height: 100px;
+    border: 3px solid white;
+    border-radius: 50%;
+    margin: 30px auto;
+    background: url('https://cdn-icons-png.flaticon.com/512/786/786453.png') no-repeat center;
+    background-size: 70px;
+    cursor: pointer;
+    transition: 0.3s;
+  }
+  .fingerprint:hover { transform: scale(1.1); }
+  #balloons {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    pointer-events: none;
+  }
+  #xo td {
+    width: 60px;
+    height: 60px;
+    font-size: 30px;
+    color: #ff6fa3;
+  }
+  #xo { margin-top: 20px; }
+  table { margin: auto; border-collapse: collapse; }
+  td { border: 2px solid white; text-align: center; vertical-align: middle; }
+  .screen { position: relative; z-index: 1; padding-top: 20px; }
+</style>
+</head>
+<body>
+
+<div id="unlock" class="screen">
+  <h2>Touch Fingerprint to Unlock 💕</h2>
+  <div class="fingerprint" onclick="unlock()"></div>
+</div>
+
+<div id="welcome" class="screen" style="display:none;">
+  <h1>Welcome Jasmeen Kaur 💖</h1>
+  <canvas id="balloons"></canvas>
+  <button onclick="showTeddy()">Tap Here 🎀</button>
+</div>
+
+<div id="teddy" class="screen" style="display:none;">
+  <h2>🧸</h2>
+  <h2 style="background: rgba(0,0,0,0.5); color:pink; padding:10px; display:inline-block;">I love you so much 💕</h2>
+  <p style="color:white;">— from Manmeet</p>
+  <button onclick="startXO()">Next ➡️</button>
+</div>
+
+<div id="xo" class="screen" style="display:none;">
+  <h2>Play X O 🎮 (You must win!)</h2>
+  <table>
+    <tr><td onclick="move(this)"></td><td onclick="move(this)"></td><td onclick="move(this)"></td></tr>
+    <tr><td onclick="move(this)"></td><td onclick="move(this)"></td><td onclick="move(this)"></td></tr>
+    <tr><td onclick="move(this)"></td><td onclick="move(this)"></td><td onclick="move(this)"></td></tr>
+  </table>
+</div>
+
+<div id="gift" class="screen" style="display:none;">
+  <h2>🎁 Tap to Open</h2>
+  <button onclick="openGift()">Open Gift 🎁</button>
+</div>
+
+<script>
+function unlock() {
+  document.getElementById("unlock").style.display="none";
+  document.getElementById("welcome").style.display="block";
+  startBalloons();
+}
+
+function startBalloons() {
+  let canvas = document.getElementById("balloons");
+  let ctx = canvas.getContext("2d");
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+  let balloons = [];
+  for (let i = 0; i < 30; i++) {
+    balloons.push({ x: Math.random() * canvas.width, y: canvas.height + Math.random() * 100, r: 15 + Math.random() * 15, color: `hsl(${Math.random() * 360}, 80%, 70%)` });
+  }
+  function draw() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    balloons.forEach(b => {
+      ctx.beginPath();
+      ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+      ctx.fillStyle = b.color;
+      ctx.fill();
+      b.y -= 1 + Math.random();
+      if (b.y < -20) b.y = canvas.height + 20;
+    });
+    requestAnimationFrame(draw);
+  }
+  draw();
+}
+
+function showTeddy() {
+  document.getElementById("welcome").style.display="none";
+  document.getElementById("teddy").style.display="block";
+}
+
+let turn = "X";
+function startXO() {
+  document.getElementById("teddy").style.display = "none";
+  document.getElementById("xo").style.display = "block";
+}
+function move(cell) {
+  if (cell.innerHTML === "") {
+    cell.innerHTML = turn;
+    turn = (turn === "X") ? "O" : "X";
+    checkWin();
+  }
+}
+function checkWin() {
+  let cells = document.querySelectorAll("#xo td");
+  let winCombos = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+  for (let combo of winCombos) {
+    let [a,b,c] = combo;
+    if (cells[a].innerHTML && cells[a].innerHTML === cells[b].innerHTML && cells[b].innerHTML === cells[c].innerHTML) {
+      document.getElementById("xo").style.display = "none";
+      document.getElementById("gift").style.display = "block";
+    }
+  }
+}
+function openGift() {
+  document.body.innerHTML = "<h1 style='text-align:center;color:#ff3d7f;margin-top:25%;'>🎉 Congratulations Jasmeen! 🎉<br><br> You won Manmeet ❤️</h1>";
+}
+</script>
+</body>
+</html>
